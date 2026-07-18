@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clockface Britain — a Takt timetable for the UK</title>
+<meta name="description" content="A campaign demonstrator: a nationwide clockface (Takt) public transport timetable for Britain, with live frequency, capacity, pinch-point and costing calculations." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%232a78d6%22/><line x1=%2250%22 y1=%2250%22 x2=%2250%22 y2=%2220%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22/><line x1=%2250%22 y1=%2250%22 x2=%2270%22 y2=%2250%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22/></svg>" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-name">Clockface Britain</div>
+        <div class="brand-tag">A Takt timetable for the whole country</div>
+      </div>
+    </div>
+    <nav class="site-nav">
+      <a href="#network">Network</a>
+      <a href="#planner">Journey planner</a>
+      <a href="#pinch">Pinch points</a>
+      <a href="#costs">Costing</a>
+      <a href="#method">Methodology</a>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>What if Britain ran on a clockface timetable?</h1>
+    <p class="lede">
+      Switzerland rebuilt its railway around one idea: every train meets its connection,
+      on the hour, every hour — <em>Bahn 2000</em>. This is what that principle could look
+      like applied to the whole of the UK: rail, bus and ferry timed together, radiating
+      from three synced hubs — <strong>London</strong>, <strong>Edinburgh</strong> and <strong>Cardiff</strong> —
+      with every dial below live-calculated from the frequency choices you make.
+    </p>
+    <p class="disclaimer">
+      This is a campaign demonstrator built to make the trade-offs visible, not a costed
+      government business case. All figures are illustrative planning assumptions —
+      see <a href="#method">methodology</a>.
+    </p>
+    <div id="headline-stats" class="headline-stats" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="controls-section">
+  <div class="wrap controls-grid">
+    <div class="panel" id="freq-controls">
+      <h2>Set the frequency, by line class</h2>
+      <p class="panel-sub">Frequency is set by the size of the towns a line connects — just like a real Takt network. Move a slider and the whole system recalculates: journey times, pinch points and cost.</p>
+      <div id="class-sliders"></div>
+    </div>
+    <div class="panel" id="policy-controls">
+      <h2>Policy levers</h2>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggle-free-bus" />
+        <span>Make local buses free at the point of use</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggle-tap" checked />
+        <span>National contactless tap-in/tap-out ticketing, one fare system for every mode</span>
+      </label>
+      <details class="assumptions">
+        <summary>Fare &amp; demand assumptions</summary>
+        <label class="slider-row">
+          <span>Average fare yield</span>
+          <input type="range" id="slider-fare" min="4" max="25" step="1" value="12" />
+          <output id="slider-fare-out">12p/km</output>
+        </label>
+        <label class="slider-row">
+          <span>Average load factor</span>
+          <input type="range" id="slider-load" min="20" max="70" step="1" value="42" />
+          <output id="slider-load-out">42%</output>
+        </label>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="map-section" id="network">
+  <div class="wrap">
+    <h2>The network</h2>
+    <p class="panel-sub">Real geography, real settlements — 154 UK towns and cities plus six international gateway ports, joined by 94 rail, bus and ferry corridors. Click any two towns to plan a journey below.</p>
+    <div class="map-shell">
+      <div class="map-toolbar">
+        <div id="map-legend" class="map-legend"></div>
+        <div class="map-zoom-hint">Scroll to zoom · drag to pan</div>
+      </div>
+      <div id="map-viewport" class="map-viewport">
+        <svg id="map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="planner-section" id="planner">
+  <div class="wrap">
+    <h2>Journey planner</h2>
+    <p class="panel-sub">Pick any two settlements — the engine finds the fastest route across the whole multi-modal network at your chosen frequencies, including transfer waits and clockface-synced connections at hubs.</p>
+    <div class="planner-form">
+      <label>From
+        <input list="town-list" id="from-input" placeholder="e.g. Penzance" />
+      </label>
+      <label>To
+        <input list="town-list" id="to-input" placeholder="e.g. Inverness" />
+      </label>
+      <datalist id="town-list"></datalist>
+      <button id="plan-btn" type="button">Plan journey</button>
+    </div>
+    <div id="planner-result" class="planner-result"></div>
+  </div>
+</section>
+
+<section class="pinch-section" id="pinch">
+  <div class="wrap">
+    <h2>Pinch points</h2>
+    <p class="panel-sub">Where the combined frequency of every line sharing a stretch of track or road exceeds what that class of infrastructure can realistically carry — the places that would need the biggest investment first.</p>
+    <div id="pinch-summary" class="pinch-summary"></div>
+    <div id="pinch-table-wrap" class="table-wrap"></div>
+  </div>
+</section>
+
+<section class="costs-section" id="costs">
+  <div class="wrap">
+    <h2>What would it cost?</h2>
+    <p class="panel-sub">Capex, annual operating cost and fare revenue, recalculated live from your frequency and policy choices above.</p>
+    <div id="cost-cards" class="cost-cards"></div>
+    <div class="cost-charts">
+      <div class="chart-card">
+        <h3>Capital cost by line class</h3>
+        <div id="chart-capex" class="chart"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Annual operating cost vs. fare revenue</h3>
+        <div id="chart-opex-rev" class="chart"></div>
+      </div>
+    </div>
+    <div id="policy-callouts" class="policy-callouts"></div>
+    <div id="cost-table-wrap" class="table-wrap"></div>
+  </div>
+</section>
+
+<section class="method-section" id="method">
+  <div class="wrap">
+    <h2>Methodology &amp; sources</h2>
+    <div class="method-grid">
+      <div>
+        <h3>Network topology</h3>
+        <p>154 UK settlements (plus six international gateway ports shown for context) linked by 94 named
+          rail, bus and ferry corridors, built to loosely follow real British and Northern Irish transport
+          corridors. Coordinates are approximate; corridor routings are schematic. Coastline geometry is
+          Natural Earth 1:50m Admin 0 Countries (public domain).</p>
+        <h3>Journey times</h3>
+        <p>Computed live, not hand-entered: segment distance is great-circle distance between towns × a 1.18
+          route-sinuosity factor, divided by an assumed average scheduled speed per line class. Waiting time
+          is half the headway (a quarter at the three synced hub cities, reflecting timetabled connections),
+          plus a fixed interchange penalty when changing mode or line.</p>
+      </div>
+      <div>
+        <h3>Pinch points</h3>
+        <p>For every shared stretch of line, the frequencies of all services using it are summed and compared
+          against an illustrative capacity ceiling for that class of infrastructure (double-track main line,
+          branch line, road corridor, etc). This is a planning heuristic, not a signalling or timetabling study.</p>
+        <h3>Costing</h3>
+        <p>Infrastructure capex scales with route length and chosen frequency (higher frequencies assume more
+          passing loops, digital in-cab signalling and selective additional tracking). Rolling stock is sized
+          by Little's Law from round-trip time and frequency. Operating cost and fare revenue scale with
+          annual vehicle-kilometres. Figures are broadly anchored to published Network Rail enhancement cost
+          ranges, DfT bus statistics and TfL's Oyster/contactless programme costs, annualised using the HM
+          Treasury Green Book discount rate (3.5%, 30-year appraisal). None of this constitutes a costed
+          business case.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Clockface Britain is an independent campaign demonstrator, built to show what a Bahn-2000-style clockface
+      timetable could look like for the UK. Not affiliated with any government department or train operator.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
